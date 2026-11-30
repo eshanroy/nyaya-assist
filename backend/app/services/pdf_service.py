@@ -1,4 +1,6 @@
 import io
+import os
+import shutil
 
 import pytesseract
 import fitz
@@ -7,10 +9,12 @@ from pypdf import PdfReader
 from fastapi import UploadFile
 
 
-# Tell pytesseract where Tesseract is installed
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+# Configure Tesseract automatically for local Windows
+# and Linux deployment environments.
+tesseract_cmd = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
+
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 
 async def extract_text_from_pdf(file: UploadFile) -> str:
@@ -38,7 +42,6 @@ async def extract_text_from_pdf(file: UploadFile) -> str:
     # If normal extraction worked, return the text
     if extracted_text.strip():
         return extracted_text
-
 
     # -----------------------------------------
     # STEP 2: OCR for scanned PDFs
